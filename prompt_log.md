@@ -43,3 +43,36 @@ tool used. Do not invent other prompts or claim phone testing.\
 \
 Stop when the starter is ready for me to test on my iPhone.
 ```
+
+## Initial CourtNotes implementation
+
+Tool used: Codex
+
+Date: 2026-11-20
+
+```text
+The Expo starter now runs on my iPhone. Read SPEC.md and the project\
+instructions, then implement the complete CourtNotes app.\
+\
+Inspect package.json and use documentation matching the installed\
+Expo SDK. Implement both screens, navigation, validation, local\
+persistence, editing, deletion, and the specified visual design.\
+\
+Keep everything compatible with Expo Go. Handle storage failures,\
+initial loading, keyboard visibility, safe areas, and unsaved changes.\
+\
+Run appropriate checks and resolve implementation errors. Report\
+the results honestly, distinguishing automated checks from anything\
+I still need to test on my phone.\
+\
+Append this prompt verbatim to prompt_log.md.\
+\
+Do not modify SPEC.md, create REVIEW\.md, or write my personal README\
+reflections. The independent review will happen in a fresh chat.\
+\
+When finished, commit the initial implementation as\
+"Raw agentic build output" before making any later review-driven fixes.\
+\
+Explain how navigation, state, and persistence work in the finished\
+app, referencing the relevant files.
+```
