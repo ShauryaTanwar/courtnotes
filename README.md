@@ -1,61 +1,57 @@
 # CourtNotes 🎾
 
-CourtNotes is a mobile tennis practice journal built with React Native and Expo. It lets players record practice sessions and keep track of what to improve next.
+CourtNotes is a mobile tennis practice journal built with React Native, Expo, and TypeScript. Players can record practice sessions, review their history, and keep notes about what to improve next.
 
-## Why I Chose This Idea
+Repository: https://github.com/ShauryaTanwar/courtnotes
 
-I chose CourtNotes because tennis has been a big part of my life, and I wanted to build something I could actually use after practice. Recording a quick note on my phone would help me remember what went well and what I should focus on during my next session.
+## Purpose
 
-## Screens
+CourtNotes connects tennis practice with a simple reflection habit. Recording the practice focus, duration, performance rating, and a short note makes it easier to remember what to work on during the next session.
+
+## Features and Screens
 
 ### Session History
 
-The home screen displays saved practice sessions, with the most recent practice dates first. Each session card shows its date, practice focus, duration, performance rating, and a short preview of any notes.
+The home screen displays practice sessions sorted by practice date, newest first. Each card includes the date, practice focus, duration, performance rating, and a short notes preview.
 
-Users can tap **Log Session** to create an entry or tap an existing session to open it for editing. An empty journal displays a message encouraging the user to record their first practice.
+Users can select **Log Session** to create an entry or tap an existing card to edit it. Loading, empty-journal, and storage-error states provide clear feedback.
 
 ### Session Editor
 
-The editor supports creating and editing practice entries. Users enter:
+The editor supports creating and updating sessions with:
 
 - Practice date
-- Duration in minutes
+- Duration from 1 to 1440 whole minutes
 - Practice focus: Serving, Groundstrokes, Volleys, Footwork, or Match Play
 - Performance rating from 1 to 5
-- Optional notes about what went well and what to improve
+- Optional notes of up to 1000 characters
 
-Saving returns to the history screen. Existing sessions can also be deleted after confirmation. Leaving a modified form prompts the user to keep editing or discard the changes.
+The form validates required fields and rejects invalid dates and durations. Saving updates the journal and returns to history. Editing preserves the session’s identity rather than creating a duplicate.
+
+Leaving a modified form requests confirmation before discarding changes. Existing sessions can be deleted after confirmation.
 
 ## Design
 
-CourtNotes uses a cream background, deep green primary elements, and tennis yellow accents. The design emphasizes readable session cards, clear form labels, and large controls that are convenient to use on a phone.
+CourtNotes uses a warm cream background, deep green primary elements, and tennis yellow accents. Rounded cards, readable labels, visible selection indicators, and large controls support quick use on a phone.
 
 ## Technology
 
-- React Native
-- Expo
+- Expo SDK 58 (`expo ~58.0.26`)
+- React Native 0.88.1
+- React 19.3
 - TypeScript
 - Expo Router
-- Local persistent storage
+- AsyncStorage 2.2.0
+- React Native Community DateTimePicker 9.2.1
+- Expo Crypto for unique session identifiers
 
-The generated starter used **Expo SDK 58**. The final installed Expo version can be checked with:
+The application uses local storage and does not require an application backend, API key, or user account for journal features. Expo development access uses a free Expo account.
 
-```bash
-npm list expo
-```
+## Installation
 
-## Setup and Running
+Install a Node.js version compatible with the project’s Expo SDK. The assignment specifies Node.js 22.13 or newer; the independent review ran its checks using Node.js 24.15.0.
 
-### Requirements
-
-- Node.js 22.13 or newer, subject to the installed Expo SDK's requirements
-- npm
-- A free Expo account
-- Expo Go on an iPhone for the intended demonstration
-
-### Installation
-
-Clone the repository and install its dependencies:
+Clone the repository and install dependencies:
 
 ```bash
 git clone https://github.com/ShauryaTanwar/courtnotes.git
@@ -63,66 +59,155 @@ cd courtnotes
 npm install
 ```
 
-Sign into Expo:
+The repository is private, so cloning requires an authorized GitHub account.
+
+## Running on an iPhone
+
+Install Expo Go on the iPhone and sign into a free Expo account.
+
+From the project directory, sign into the same account and start the development server:
 
 ```bash
 npx expo login
-```
-
-Start the development server:
-
-```bash
 npx expo start
 ```
 
-Sign into the same Expo account in Expo Go. Connect the iPhone and computer to the same Wi-Fi network, then scan the terminal's QR code using the iPhone Camera app.
+Connect the computer and iPhone to the same Wi-Fi network. Scan the terminal’s QR code using the iPhone Camera app and open the project in Expo Go.
 
-If a direct connection does not work, restart using tunnel mode:
+If the network blocks the direct connection, use:
 
 ```bash
 npx expo start --tunnel
 ```
 
-Keep the development server running while using the app through Expo Go.
+Keep the development server running while opening or reloading the project. The project’s SDK must match the version supported by the installed Expo Go app.
 
-## Demo Platform
+The target demonstration platform is a physical iPhone running Expo Go. No App Store publication or paid Apple Developer Program subscription is part of this project.
 
-The intended demo platform is a physical iPhone running Expo Go. A simulator is an alternative if the phone connection is unavailable. Actual device testing is separate from generating and inspecting the code.
+## Local Storage and Reliability
 
-## Data Persistence
+Journal entries are saved under the versioned storage key:
 
-Saved practice sessions are intended to remain available after closing and reopening the app. Journal features use local storage rather than a backend or account system.
+```text
+courtnotes.sessions.v1
+```
 
-Persistence can be demonstrated by saving a session, completely closing Expo Go, reopening the same project, and checking that the session still appears with the same values.
+Each record contains a stable ID, practice date, duration, focus, rating, notes, and creation/update timestamps.
+
+The implementation:
+
+- Loads existing data before permitting changes.
+- Validates stored data before displaying it.
+- Waits for storage writes before reporting success.
+- Prevents overlapping mutations and repeated submissions.
+- Retains previously saved sessions if a write fails.
+- Preserves form input when saving fails.
+- Supports retrying failed operations.
+- Avoids automatically deleting malformed or unsupported stored data.
+- Treats practice dates as calendar dates to avoid UTC date shifts.
+
+Journal operations use local storage rather than an external service. Once the development bundle is loaded, journal operations do not require a backend connection. Opening or reloading the project in Expo Go still requires access to its development bundle.
 
 Local storage does not provide cloud backup or synchronization between devices.
 
-## Verification
+## Automated Verification
 
-The main verification steps are:
+Run the project checks with:
 
-1. Create a valid session and confirm it appears in history.
-2. Edit a session and confirm it updates without creating a duplicate.
-3. Check required fields and invalid duration values.
-4. Confirm that canceling edits preserves the previously saved session.
-5. Cancel a deletion, then confirm a deletion.
-6. Close and reopen Expo Go to check persistence.
-7. Check that all controls remain accessible with the keyboard open.
+```bash
+npm run lint
+npm run typecheck
+npm test
+```
 
-This checklist describes the intended verification procedure; it is not a claim that every check has passed.
+The independent review recorded:
 
-## Development and AI Use
+| Check | Recorded result |
+| --- | --- |
+| ESLint | Passed |
+| TypeScript | Passed |
+| Automated tests | All 13 passed |
+| Expo development-server smoke test | Metro started successfully |
+| Online dependency compatibility check | Blocked by the review environment’s network permissions |
 
-Codex assisted with project setup and implementation. The project specification is documented in `SPEC.md`.
+The tests exercise the actual journal model and store using injected in-memory storage. They cover validation, loading protection, persistence through store reloads, editing, deletion, failed operations, concurrent mutations, sorting, and calendar-date behavior.
 
-The assignment's independent review belongs in `REVIEW.md`, and the actual prompts used during development belong in the prompt log. Review findings and runtime testing should be assessed separately: code inspection alone cannot confirm behavior on an iPhone.
+These results are recorded in `REVIEW.md`. In-memory storage tests and a running development server do not establish successful native rendering or physical-device persistence.
 
-## What Surprised Me
+## Independent Review and Remaining Verification
 
-The most surprising concept was the difference between screen state and persistent storage. A session can appear on the screen because it exists in memory, but keeping it after an app restart requires a separate storage operation. That made me think more carefully about when an entry should count as successfully saved.
+`REVIEW.md` preserves the independent agent’s original review against the numbered acceptance criteria in `SPEC.md`.
 
-I also found file-based navigation interesting. Organizing screens as routes makes the structure easier to follow, while shared layouts control how users move between those screens.
+The review found no confirmed application defect in the checks it performed. It identified remaining verification work involving:
 
-## Scope
+- Actual AsyncStorage persistence after fully closing and reopening Expo Go.
+- Native navigation, discard confirmations, and date-picker interactions.
+- Small-screen layouts with the keyboard open.
+- Larger system text and VoiceOver behavior.
+- Long lists and full-length notes.
+- Screen-level storage failures and retry feedback.
+- A clean-clone installation and online dependency checks.
 
-CourtNotes focuses on recording and reviewing tennis practice. Cloud synchronization, social features, AI coaching, and App Store publishing are outside the scope of this version.
+The review also identified a potential large-text layout issue because fixed history-screen regions may reduce the space available for the scrolling list. This remains a verification concern rather than a confirmed rendering failure.
+
+No claim is made here that these device checks have passed. The original review is preserved so its findings remain distinguishable from later testing and fixes.
+
+## Phone Acceptance Test
+
+The following sequence verifies the main user workflow:
+
+1. Open the app and confirm the history screen loads.
+2. Attempt to save a blank session and inspect the validation messages.
+3. Add a valid session and verify its displayed values.
+4. Add a session with an earlier practice date and check the sorting.
+5. Edit a session and verify the entry updates without duplication.
+6. Change a field, cancel, and test both Keep Editing and Discard.
+7. Fully close Expo Go, reopen the project, and verify saved values.
+8. Cancel a deletion, then confirm a deletion.
+9. Restart again and verify the deleted session remains absent.
+10. Delete the final session and verify the empty state.
+11. Check keyboard visibility, scrolling, larger text, and long notes.
+
+This is an acceptance procedure, not a completed test report.
+
+## Project Structure
+
+```text
+src/
+  app/            Screens and navigation layout
+  components/     Shared interface components and date input
+  lib/            Validation, journal model, storage logic, confirmations
+  state/          React journal provider
+tests/            Model and storage tests
+scripts/          Test support
+SPEC.md           Specification and acceptance criteria
+REVIEW.md         Preserved independent review
+prompt_log.md     Recorded AI prompts
+```
+
+## Development Process
+
+The repository history separates the specification, Expo starter, and initial application implementation:
+
+1. `c245650` — Specification before implementation.
+2. `4503910` — Expo starter.
+3. `025a682` — Raw agentic build output.
+
+## Learning
+
+An important distinction in this project is the difference between React state and persistent storage. State controls what appears on screen during a running session; persistent storage is what allows journal entries to remain available after restarting the app.
+
+Expo Router also demonstrates file-based navigation: route files define screens, while layout files organize their shared navigation structure.
+
+## Limitations
+
+- Data is stored on one device without cloud synchronization.
+- Removing application data can remove the journal.
+- Device-specific behavior requires testing on the demonstration phone.
+- AI coaching, social features, notifications, and App Store distribution are outside this version’s scope.
+
+## Portfolio
+
+CourtNotes is featured on the project portfolio:
+
+https://shauryatanwar.github.io/Personal-Website/
